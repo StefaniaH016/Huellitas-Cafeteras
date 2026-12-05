@@ -3,9 +3,9 @@ name: SQA Pipeline - Quality & Security
 # Se ejecuta en push a main/develop y en cada Pull Request
 on:
   push:
-    branches: [ main, develop ]
+    branches: [ Stefania, develop ]
   pull_request:
-    branches: [ main, develop ]
+    branches: [ Stefania, develop ]
 
 jobs:
   # =============================================

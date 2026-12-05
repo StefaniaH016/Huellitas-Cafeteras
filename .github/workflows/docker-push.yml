@@ -3,7 +3,7 @@ name: Docker Push to Hub
 on:
   push:
     branches:
-      - main
+      - Stefania
     paths:
       - 'huellitas-backend/**'
       - 'huellitas-frontend/**'
