@@ -216,6 +216,18 @@
             <output class="feedback-success">{{ mensajeAccion() }}</output>
           }
 
+          <!-- Botón Contactar (para fundación y veterinaria) -->
+          @if (puedeContactar()) {
+            <button
+              class="btn btn-primary btn-block mb-sm"
+              type="button"
+              (click)="contactarReportante()"
+              [disabled]="iniciandoConversacion()"
+            >
+              {{ iniciandoConversacion() ? 'Iniciando...' : '💬 Contactar' }}
+            </button>
+          }
+
           <!-- CIUDADANO: Reportante -->
           @if (!esAdministrador() && !esFundacion() && !esVeterinaria()) {
             <!-- Registrado: Solo aporte -->

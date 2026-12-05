@@ -12,6 +12,7 @@ import {
 import { AuthService } from '../../core/services/auth.service';
 import { UsuarioPerfil, UsuarioService } from '../../core/services/usuario.service';
 import { NotificacionService } from '../../core/services/notificacion.service';
+import { ConversacionService } from '../../core/services/conversacion.service';
 import {
   ESTADO_LABELS,
   RESULTADO_LABELS,
@@ -151,6 +152,7 @@ export class CasoDetalleComponent implements OnInit {
   private usuarioService = inject(UsuarioService);
   private moderacionService = inject(ModeracionService);
   private notificacionService = inject(NotificacionService);
+  private conversacionService = inject(ConversacionService);
   private router = inject(Router);
 
   caso = signal<Caso | null>(null);
@@ -186,6 +188,7 @@ export class CasoDetalleComponent implements OnInit {
   mostrandoLiberacion = signal(false);
   motivoLiberacion = '';
   liberandoCustodia = signal(false);
+  iniciandoConversacion = signal(false);
   fotos = signal<string[]>([]);
   selectedFotoIndex = signal<number>(0);
   fotoActual = computed(() => {
@@ -286,6 +289,10 @@ export class CasoDetalleComponent implements OnInit {
         !!caso?.fundacionCustodioId &&
         perfil?.organizacionId === caso.fundacionCustodioId)
     );
+  });
+  puedeContactar = computed(() => {
+    // CA1: No puede contactar si es el reportante
+    return !this.esReportanteCaso() && !!this.caso()?.id;
   });
 
   private perfilHabilitadoParaCustodia(): boolean {
@@ -1042,6 +1049,32 @@ export class CasoDetalleComponent implements OnInit {
         this.errorAccion.set(
           getServerErrorMessage(error) ?? 'No fue posible liberar la custodia. Intenta de nuevo.',
         );
+      },
+    });
+  }
+
+  /**
+   * HU-M1: Inicia una conversación sobre el caso.
+   * Si ya existe una conversación, la reutiliza y navega a ella.
+   */
+  contactarReportante(): void {
+    const caso = this.caso();
+    if (!caso || !this.puedeContactar() || this.iniciandoConversacion()) {
+      return;
+    }
+
+    this.iniciandoConversacion.set(true);
+    this.conversacionService.iniciarConversacion(Number(caso.id)).subscribe({
+      next: (conversacion) => {
+        this.iniciandoConversacion.set(false);
+        // Navega a la página de mensajería con la conversación
+        this.router.navigate(['/mensajeria', conversacion.id]);
+      },
+      error: (error) => {
+        this.iniciandoConversacion.set(false);
+        const mensaje = getServerErrorMessage(error);
+        this.errorAccion.set(mensaje || 'Error al iniciar conversación');
+        console.error('Error al contactar reportante:', error);
       },
     });
   }
