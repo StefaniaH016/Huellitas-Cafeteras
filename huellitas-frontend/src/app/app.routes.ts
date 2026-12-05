@@ -145,6 +145,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/caso-detalle/caso-detalle.component').then((m) => m.CasoDetalleComponent),
       },
+      {
+        path: 'conversacion/:id',
+        loadComponent: () =>
+          import('./pages/conversacion-detalle/conversacion-detalle.component').then(
+            (m) => m.ConversacionDetalleComponent,
+          ),
+      },
     ],
   },
   { path: '**', redirectTo: '/404' },

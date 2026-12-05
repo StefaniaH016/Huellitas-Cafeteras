@@ -1067,8 +1067,8 @@ export class CasoDetalleComponent implements OnInit {
     this.conversacionService.iniciarConversacion(Number(caso.id)).subscribe({
       next: (conversacion) => {
         this.iniciandoConversacion.set(false);
-        // Navega a la página de mensajería con la conversación
-        this.router.navigate(['/mensajeria', conversacion.id]);
+        // Navega a la página de conversación (HU-M2)
+        this.router.navigate(['/conversacion', conversacion.id]);
       },
       error: (error) => {
         this.iniciandoConversacion.set(false);
