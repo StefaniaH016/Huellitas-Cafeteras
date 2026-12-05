@@ -1,7 +1,14 @@
 package co.edu.uniquindio.huellitas.service;
 
 import co.edu.uniquindio.huellitas.dto.conversacion.ConversacionDTO;
+import co.edu.uniquindio.huellitas.dto.conversacion.EnviarMensajeDTO;
 import co.edu.uniquindio.huellitas.dto.conversacion.IniciarConversacionDTO;
+import co.edu.uniquindio.huellitas.dto.conversacion.MensajeDTO;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
+import java.time.Instant;
+import java.util.List;
 
 /**
  * Servicio para gestionar conversaciones entre usuarios sobre casos.
@@ -23,4 +30,40 @@ public interface ConversacionService {
      * @throws ResourceNotFoundException si el caso no existe
      */
     ConversacionDTO iniciarConversacion(String correoUsuarioActual, IniciarConversacionDTO dto);
+
+    /**
+     * Envía un nuevo mensaje en una conversación (M2.1).
+     * CA2: Valida que el contenido no esté vacío y no exceda 1000 caracteres.
+     * CA1: Aparece inmediatamente en la conversación.
+     *
+     * @param conversacionId ID de la conversación
+     * @param correoUsuarioActual correo del usuario autenticado
+     * @param dto contiene el contenido del mensaje
+     * @return MensajeDTO con el mensaje creado
+     * @throws ResourceNotFoundException si la conversación no existe
+     * @throws IllegalArgumentException si el usuario no es parte de la conversación
+     */
+    MensajeDTO enviarMensaje(Long conversacionId, String correoUsuarioActual, EnviarMensajeDTO dto);
+
+    /**
+     * Obtiene los mensajes de una conversación paginados (M2.2).
+     * Retorna el historial ordenado por fecha (más reciente al final).
+     *
+     * @param conversacionId ID de la conversación
+     * @param pageable configuración de paginación
+     * @return Page con los mensajes de la conversación
+     * @throws ResourceNotFoundException si la conversación no existe
+     */
+    Page<MensajeDTO> listarMensajes(Long conversacionId, Pageable pageable);
+
+    /**
+     * Obtiene mensajes nuevos desde un timestamp específico (para polling inteligente, M2.4).
+     * Usado por el frontend para CA3: obtener mensajes nuevos cada ~10 segundos.
+     *
+     * @param conversacionId ID de la conversación
+     * @param desdeTimestamp timestamp desde el cual buscar (típicamente el fecha del último mensaje visto)
+     * @return List de MensajeDTO ordenados por fecha ascendente
+     * @throws ResourceNotFoundException si la conversación no existe
+     */
+    List<MensajeDTO> obtenerMensajesNuevos(Long conversacionId, Instant desdeTimestamp);
 }

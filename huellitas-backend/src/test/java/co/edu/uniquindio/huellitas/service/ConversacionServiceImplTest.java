@@ -43,6 +43,8 @@ class ConversacionServiceImplTest {
     private UsuarioRepository usuarioRepository;
     @Mock
     private ConversacionMapper conversacionMapper;
+    @Mock
+    private co.edu.uniquindio.huellitas.mapper.MensajeMapper mensajeMapper;
 
     private ConversacionServiceImpl conversacionService;
     private Usuario reportante;
@@ -56,7 +58,8 @@ class ConversacionServiceImplTest {
                 mensajeRepository,
                 casoRepository,
                 usuarioRepository,
-                conversacionMapper
+                conversacionMapper,
+                mensajeMapper
         );
 
         // Setup datos de prueba

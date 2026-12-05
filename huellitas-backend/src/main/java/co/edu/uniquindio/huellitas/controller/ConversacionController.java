@@ -1,18 +1,22 @@
 package co.edu.uniquindio.huellitas.controller;
 
-import co.edu.uniquindio.huellitas.dto.conversacion.ConversacionDTO;
-import co.edu.uniquindio.huellitas.dto.conversacion.IniciarConversacionDTO;
+import co.edu.uniquindio.huellitas.dto.conversacion.*;
 import co.edu.uniquindio.huellitas.service.ConversacionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
+
+import java.time.Instant;
+import java.util.List;
 
 @RestController
 @RequestMapping({"/v1/conversaciones", "/api/v1/conversaciones"})
@@ -47,5 +51,72 @@ public class ConversacionController {
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(conversacion);
+    }
+
+    /**
+     * M2.1: Envía un nuevo mensaje en una conversación.
+     * CA1: El mensaje enviado aparece inmediatamente en la conversación.
+     * CA2: Valida que el contenido no esté vacío y no exceda 1000 caracteres.
+     *
+     * @param conversacionId ID de la conversación
+     * @param userDetails usuario autenticado
+     * @param dto contiene el contenido del mensaje
+     * @return MensajeDTO con el mensaje enviado
+     */
+    @PostMapping("/{conversacionId}/mensajes")
+    @PreAuthorize("isAuthenticated()")
+    @Operation(summary = "Enviar mensaje en una conversación", description = "Envía un nuevo mensaje de texto en una conversación existente")
+    public ResponseEntity<MensajeDTO> enviarMensaje(
+            @PathVariable Long conversacionId,
+            @AuthenticationPrincipal UserDetails userDetails,
+            @Valid @RequestBody EnviarMensajeDTO dto) {
+
+        MensajeDTO mensaje = conversacionService.enviarMensaje(
+                conversacionId,
+                userDetails.getUsername(),
+                dto
+        );
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(mensaje);
+    }
+
+    /**
+     * M2.2: Obtiene los mensajes de una conversación paginados.
+     * Retorna el historial ordenado por fecha (más reciente al final).
+     *
+     * @param conversacionId ID de la conversación
+     * @param pageable configuración de paginación
+     * @return Page con los mensajes de la conversación
+     */
+    @GetMapping("/{conversacionId}/mensajes")
+    @PreAuthorize("isAuthenticated()")
+    @Operation(summary = "Listar mensajes de una conversación", description = "Obtiene el historial de mensajes paginados, ordenados por fecha")
+    public ResponseEntity<Page<MensajeDTO>> listarMensajes(
+            @PathVariable Long conversacionId,
+            Pageable pageable) {
+
+        Page<MensajeDTO> mensajes = conversacionService.listarMensajes(conversacionId, pageable);
+        return ResponseEntity.ok(mensajes);
+    }
+
+    /**
+     * M2.4: Obtiene mensajes nuevos desde un timestamp específico (polling inteligente).
+     * Usado por el frontend para CA3: obtener mensajes nuevos sin recargar la página.
+     * El frontend polling cada ~10 segundos con ?desde={ultimoTimestamp}
+     *
+     * @param conversacionId ID de la conversación
+     * @param desde timestamp desde el cual buscar (unix milliseconds o ISO 8601)
+     * @return List de MensajeDTO ordenados por fecha ascendente
+     */
+    @GetMapping("/{conversacionId}/mensajes/nuevos")
+    @PreAuthorize("isAuthenticated()")
+    @Operation(summary = "Obtener mensajes nuevos (polling inteligente)", 
+            description = "Retorna solo mensajes posteriores al timestamp indicado, para polling cada ~10 segundos")
+    public ResponseEntity<List<MensajeDTO>> obtenerMensajesNuevos(
+            @PathVariable Long conversacionId,
+            @RequestParam Instant desde) {
+
+        List<MensajeDTO> mensajes = conversacionService.obtenerMensajesNuevos(conversacionId, desde);
+        return ResponseEntity.ok(mensajes);
     }
 }
