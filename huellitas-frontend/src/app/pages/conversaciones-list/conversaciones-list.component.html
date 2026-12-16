@@ -1,0 +1,63 @@
+<!-- Página de Mensajería - Lista de conversaciones -->
+<!-- Reutiliza estilos de MOCKUPS2: mensajeria.css, components.css -->
+
+<div class="conversaciones-container">
+  <!-- Header -->
+  <div class="conversaciones-header">
+    <h1>💬 Mensajería</h1>
+    <p class="subtitle">Tus conversaciones</p>
+  </div>
+
+  <!-- Contenido -->
+  <div class="conversaciones-content">
+    <!-- Loading -->
+    <div *ngIf="cargando()" class="loading-state">
+      <p>Cargando conversaciones...</p>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="error() && !cargando()" class="error-state">
+      <p>❌ {{ error() }}</p>
+    </div>
+
+    <!-- Lista de conversaciones -->
+    <div *ngIf="!cargando() && !error()" class="conversaciones-list">
+      <!-- Empty state -->
+      <div *ngIf="conversaciones().length === 0" class="empty-state">
+        <p>📭 No hay conversaciones aún</p>
+        <small>Cuando inicies una conversación sobre un caso, aparecerá aquí</small>
+      </div>
+
+      <!-- Conversaciones -->
+      <div *ngFor="let conv of conversaciones()" 
+           class="conversacion-item" 
+           (click)="abrirConversacion(conv.id)">
+        
+        <!-- Avatar/Info -->
+        <div class="conversacion-info">
+          <!-- Usuarios -->
+          <div class="conversacion-usuarios">
+            <span class="usuario-nombre">
+              {{ conv.usuario1.nombre !== '' ? conv.usuario1.nombre : conv.usuario2.nombre }}
+            </span>
+            <span class="conversacion-rol">{{ conv.usuario1.rol }}</span>
+          </div>
+
+          <!-- Caso ID -->
+          <div class="conversacion-caso">
+            Caso #{{ conv.casoId }}
+          </div>
+
+          <!-- Último mensaje (preview) -->
+          <p class="conversacion-ultimo-mensaje">{{ conv.ultimoMensaje || 'Sin mensajes aún' }}</p>
+        </div>
+
+        <!-- Fecha y flecha -->
+        <div class="conversacion-meta">
+          <span class="conversacion-fecha">{{ formatearFecha(conv.fechaUltimoMensaje) }}</span>
+          <span class="conversacion-arrow">→</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

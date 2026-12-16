@@ -32,6 +32,16 @@ public interface ConversacionService {
     ConversacionDTO iniciarConversacion(String correoUsuarioActual, IniciarConversacionDTO dto);
 
     /**
+     * Lista todas las conversaciones en las que participa el usuario autenticado.
+     * Ordenadas por fecha del último mensaje (más reciente primero).
+     * Útil para página de conversaciones/mensajería.
+     *
+     * @param correoUsuarioActual correo del usuario autenticado
+     * @return List de ConversacionDTO ordenadas por fechaUltimoMensaje DESC
+     */
+    List<ConversacionDTO> listarConversacionesDelUsuario(String correoUsuarioActual);
+
+    /**
      * Envía un nuevo mensaje en una conversación (M2.1).
      * CA2: Valida que el contenido no esté vacío y no exceda 1000 caracteres.
      * CA1: Aparece inmediatamente en la conversación.

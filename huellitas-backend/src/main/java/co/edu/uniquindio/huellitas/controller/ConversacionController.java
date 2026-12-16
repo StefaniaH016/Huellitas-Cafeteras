@@ -1,6 +1,8 @@
 package co.edu.uniquindio.huellitas.controller;
 
 import co.edu.uniquindio.huellitas.dto.conversacion.*;
+import co.edu.uniquindio.huellitas.repository.ConversacionRepository;
+import co.edu.uniquindio.huellitas.repository.UsuarioRepository;
 import co.edu.uniquindio.huellitas.service.ConversacionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -25,6 +27,8 @@ import java.util.List;
 public class ConversacionController {
 
     private final ConversacionService conversacionService;
+    private final ConversacionRepository conversacionRepository;
+    private final UsuarioRepository usuarioRepository;
 
     /**
      * HU-M1: Inicia una nueva conversación sobre un caso.
@@ -51,6 +55,27 @@ public class ConversacionController {
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(conversacion);
+    }
+
+    /**
+     * Lista las conversaciones del usuario autenticado.
+     * Retorna un listado de todas las conversaciones ordenadas por último mensaje (más reciente primero).
+     * Útil para el menú/página de mensajería.
+     *
+     * @param userDetails usuario autenticado
+     * @return List de ConversacionDTO ordenadas por fecha de último mensaje
+     */
+    @GetMapping
+    @PreAuthorize("isAuthenticated()")
+    @Operation(summary = "Listar conversaciones del usuario", description = "Obtiene todas las conversaciones en las que participa el usuario autenticado")
+    public ResponseEntity<List<ConversacionDTO>> listarConversaciones(
+            @AuthenticationPrincipal UserDetails userDetails) {
+
+        List<ConversacionDTO> conversaciones = conversacionService.listarConversacionesDelUsuario(
+                userDetails.getUsername()
+        );
+
+        return ResponseEntity.ok(conversaciones);
     }
 
     /**
@@ -83,8 +108,10 @@ public class ConversacionController {
     /**
      * M2.2: Obtiene los mensajes de una conversación paginados.
      * Retorna el historial ordenado por fecha (más reciente al final).
+     * M5.1: Valida que el usuario sea participante en la conversación (403 si no).
      *
      * @param conversacionId ID de la conversación
+     * @param userDetails usuario autenticado
      * @param pageable configuración de paginación
      * @return Page con los mensajes de la conversación
      */
@@ -93,7 +120,19 @@ public class ConversacionController {
     @Operation(summary = "Listar mensajes de una conversación", description = "Obtiene el historial de mensajes paginados, ordenados por fecha")
     public ResponseEntity<Page<MensajeDTO>> listarMensajes(
             @PathVariable Long conversacionId,
+            @AuthenticationPrincipal UserDetails userDetails,
             Pageable pageable) {
+
+        // M5.1: Validar que el usuario es participante en la conversación
+        var usuario = usuarioRepository.findByCorreo(userDetails.getUsername())
+                .orElseThrow();
+        var conversacion = conversacionRepository.findById(conversacionId)
+                .orElseThrow();
+        
+        if (!usuario.getId().equals(conversacion.getUsuario1().getId()) &&
+            !usuario.getId().equals(conversacion.getUsuario2().getId())) {
+            throw new org.springframework.security.access.AccessDeniedException("No tienes acceso a esta conversación");
+        }
 
         Page<MensajeDTO> mensajes = conversacionService.listarMensajes(conversacionId, pageable);
         return ResponseEntity.ok(mensajes);
@@ -103,8 +142,10 @@ public class ConversacionController {
      * M2.4: Obtiene mensajes nuevos desde un timestamp específico (polling inteligente).
      * Usado por el frontend para CA3: obtener mensajes nuevos sin recargar la página.
      * El frontend polling cada ~10 segundos con ?desde={ultimoTimestamp}
+     * M5.1: Valida que el usuario sea participante en la conversación (403 si no).
      *
      * @param conversacionId ID de la conversación
+     * @param userDetails usuario autenticado
      * @param desde timestamp desde el cual buscar (unix milliseconds o ISO 8601)
      * @return List de MensajeDTO ordenados por fecha ascendente
      */
@@ -114,7 +155,19 @@ public class ConversacionController {
             description = "Retorna solo mensajes posteriores al timestamp indicado, para polling cada ~10 segundos")
     public ResponseEntity<List<MensajeDTO>> obtenerMensajesNuevos(
             @PathVariable Long conversacionId,
+            @AuthenticationPrincipal UserDetails userDetails,
             @RequestParam Instant desde) {
+
+        // M5.1: Validar que el usuario es participante en la conversación
+        var usuario = usuarioRepository.findByCorreo(userDetails.getUsername())
+                .orElseThrow();
+        var conversacion = conversacionRepository.findById(conversacionId)
+                .orElseThrow();
+        
+        if (!usuario.getId().equals(conversacion.getUsuario1().getId()) &&
+            !usuario.getId().equals(conversacion.getUsuario2().getId())) {
+            throw new org.springframework.security.access.AccessDeniedException("No tienes acceso a esta conversación");
+        }
 
         List<MensajeDTO> mensajes = conversacionService.obtenerMensajesNuevos(conversacionId, desde);
         return ResponseEntity.ok(mensajes);

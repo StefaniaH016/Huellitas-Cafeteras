@@ -92,11 +92,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 .body(buildBody(HttpStatus.NOT_FOUND, ex.getMessage(), request));
     }
 
-    // ── 409 Conflicto (ej: email duplicado) ──────────────────────
+    // ── 409 Conflicto (ej: email duplicado, recurso archivado) ────
 
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<Object> handleConflict(
             ConflictException ex, WebRequest request) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(buildBody(HttpStatus.CONFLICT, ex.getMessage(), request));
+    }
+
+    @ExceptionHandler(ArchivedException.class)
+    public ResponseEntity<Object> handleArchived(
+            ArchivedException ex, WebRequest request) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(buildBody(HttpStatus.CONFLICT, ex.getMessage(), request));
     }

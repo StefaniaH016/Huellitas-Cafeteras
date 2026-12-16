@@ -99,6 +99,16 @@ export class ConversacionService {
   }
 
   /**
+   * Obtiene todas las conversaciones del usuario autenticado
+   * Ordenadas por fecha del último mensaje (más reciente primero)
+   * 
+   * @returns Observable con lista de ConversacionDTO
+   */
+  listarConversaciones(): Observable<ConversacionDTO[]> {
+    return this.http.get<ConversacionDTO[]>(this.apiUrl);
+  }
+
+  /**
    * M2.1: Envía un nuevo mensaje en una conversación.
    * CA1: El mensaje aparece inmediatamente.
    * CA2: El contenido se valida (no vacío, máx 1000 caracteres).

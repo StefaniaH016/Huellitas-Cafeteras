@@ -152,6 +152,13 @@ export const routes: Routes = [
             (m) => m.ConversacionDetalleComponent,
           ),
       },
+      {
+        path: 'mensajeria',
+        loadComponent: () =>
+          import('./pages/conversaciones-list/conversaciones-list.component').then(
+            (m) => m.ConversacionesListComponent,
+          ),
+      },
     ],
   },
   { path: '**', redirectTo: '/404' },

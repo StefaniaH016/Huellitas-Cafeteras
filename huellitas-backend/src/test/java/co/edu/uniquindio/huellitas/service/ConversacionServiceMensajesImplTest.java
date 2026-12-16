@@ -25,6 +25,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.time.Instant;
@@ -126,7 +127,8 @@ class ConversacionServiceMensajesImplTest {
         when(usuarioRepository.findByCorreo("usuario1@test.com")).thenReturn(Optional.of(usuario1));
         when(mensajeRepository.save(any(Mensaje.class))).thenReturn(mensaje);
 
-        UsuarioBasicoDTO usuarioDTO = new UsuarioBasicoDTO(1L, "Usuario 1", "usuario1@test.com", "CIUDADANO_VOLUNTARIO");
+        co.edu.uniquindio.huellitas.dto.conversacion.UsuarioMensajeDTO usuarioDTO = 
+            new co.edu.uniquindio.huellitas.dto.conversacion.UsuarioMensajeDTO(1L, "Usuario 1", "CIUDADANO_VOLUNTARIO");
         MensajeDTO esperadoDTO = new MensajeDTO(1L, 1L, usuarioDTO, "Hola, ¿cómo estás?", Instant.now());
         when(mensajeMapper.toDTO(mensaje)).thenReturn(esperadoDTO);
 
@@ -163,8 +165,8 @@ class ConversacionServiceMensajesImplTest {
         when(conversacionRepository.findById(1L)).thenReturn(Optional.of(conversacion));
         when(usuarioRepository.findByCorreo("usuario3@test.com")).thenReturn(Optional.of(usuario3));
 
-        // When/Then
-        assertThrows(IllegalArgumentException.class, () -> {
+        // When/Then - M5.1: Debe lanzar AccessDeniedException (403) no IllegalArgumentException (400)
+        assertThrows(AccessDeniedException.class, () -> {
             conversacionService.enviarMensaje(1L, "usuario3@test.com", dto);
         });
     }
@@ -174,7 +176,8 @@ class ConversacionServiceMensajesImplTest {
     void testMensajeApareceInmediatamente() {
         // Given
         EnviarMensajeDTO dto = new EnviarMensajeDTO("Mensaje inmediato");
-        UsuarioBasicoDTO usuarioDTO = new UsuarioBasicoDTO(1L, "Usuario 1", "usuario1@test.com", "CIUDADANO_VOLUNTARIO");
+        co.edu.uniquindio.huellitas.dto.conversacion.UsuarioMensajeDTO usuarioDTO = 
+            new co.edu.uniquindio.huellitas.dto.conversacion.UsuarioMensajeDTO(1L, "Usuario 1", "CIUDADANO_VOLUNTARIO");
         MensajeDTO esperado = new MensajeDTO(1L, 1L, usuarioDTO, "Mensaje inmediato", Instant.now());
 
         when(conversacionRepository.findById(1L)).thenReturn(Optional.of(conversacion));
@@ -201,7 +204,8 @@ class ConversacionServiceMensajesImplTest {
         mensajes.add(mensaje);
         Page<Mensaje> page = new PageImpl<>(mensajes, pageable, 1);
 
-        UsuarioBasicoDTO usuarioDTO = new UsuarioBasicoDTO(1L, "Usuario 1", "usuario1@test.com", "CIUDADANO_VOLUNTARIO");
+        co.edu.uniquindio.huellitas.dto.conversacion.UsuarioMensajeDTO usuarioDTO = 
+            new co.edu.uniquindio.huellitas.dto.conversacion.UsuarioMensajeDTO(1L, "Usuario 1", "CIUDADANO_VOLUNTARIO");
         MensajeDTO msgDTO = new MensajeDTO(1L, 1L, usuarioDTO, "Hola, ¿cómo estás?", Instant.now());
 
         when(conversacionRepository.existsById(1L)).thenReturn(true);
@@ -259,7 +263,8 @@ class ConversacionServiceMensajesImplTest {
         List<Mensaje> nuevos = new ArrayList<>();
         nuevos.add(mensaje);
 
-        UsuarioBasicoDTO usuarioDTO = new UsuarioBasicoDTO(1L, "Usuario 1", "usuario1@test.com", "CIUDADANO_VOLUNTARIO");
+        co.edu.uniquindio.huellitas.dto.conversacion.UsuarioMensajeDTO usuarioDTO = 
+            new co.edu.uniquindio.huellitas.dto.conversacion.UsuarioMensajeDTO(1L, "Usuario 1", "CIUDADANO_VOLUNTARIO");
         MensajeDTO msgDTO = new MensajeDTO(1L, 1L, usuarioDTO, "Hola, ¿cómo estás?", Instant.now());
 
         when(conversacionRepository.existsById(1L)).thenReturn(true);
@@ -292,7 +297,8 @@ class ConversacionServiceMensajesImplTest {
         List<Mensaje> filtrados = new ArrayList<>();
         filtrados.add(mensajeNuevo);
 
-        UsuarioBasicoDTO usuarioDTO = new UsuarioBasicoDTO(2L, "Usuario 2", "usuario2@test.com", "FUNDACION_REFUGIO");
+        co.edu.uniquindio.huellitas.dto.conversacion.UsuarioMensajeDTO usuarioDTO = 
+            new co.edu.uniquindio.huellitas.dto.conversacion.UsuarioMensajeDTO(2L, "Usuario 2", "FUNDACION_REFUGIO");
         MensajeDTO msgDTO = new MensajeDTO(2L, 1L, usuarioDTO, "Respuesta nueva", Instant.now());
 
         when(conversacionRepository.existsById(1L)).thenReturn(true);
