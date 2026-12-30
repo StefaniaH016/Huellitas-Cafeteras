@@ -104,7 +104,7 @@ class ConversacionServiceImplTest {
                 .build();
 
         var dtoEsperado = new co.edu.uniquindio.huellitas.dto.conversacion.ConversacionDTO(
-                1L, 1L, null, null, "", Instant.now()
+                1L, 1L, null, null, "", Instant.now(), 0L
         );
 
         when(casoRepository.findById(1L)).thenReturn(Optional.of(caso));
@@ -112,7 +112,8 @@ class ConversacionServiceImplTest {
         when(conversacionRepository.findByCasoAndUsers(1L, 2L, 1L)).thenReturn(Optional.empty());
         when(conversacionRepository.save(any(Conversacion.class))).thenReturn(conversacionEsperada);
         when(mensajeRepository.findLastByConversacion(1L)).thenReturn(null);
-        when(conversacionMapper.toDTO(any(Conversacion.class), any(String.class))).thenReturn(dtoEsperado);
+        when(mensajeRepository.countNoLeidosByConversacion(1L, 2L)).thenReturn(0L);
+        when(conversacionMapper.toDTO(any(Conversacion.class), any(String.class), any(Long.class))).thenReturn(dtoEsperado);
 
         // Act
         var resultado = conversacionService.iniciarConversacion("fundacion@example.com", dto);
@@ -138,7 +139,7 @@ class ConversacionServiceImplTest {
                 .build();
 
         var dtoEsperado = new co.edu.uniquindio.huellitas.dto.conversacion.ConversacionDTO(
-                99L, 1L, null, null, "", Instant.now()
+                99L, 1L, null, null, "", Instant.now(), 0L
         );
 
         when(casoRepository.findById(1L)).thenReturn(Optional.of(caso));
@@ -146,7 +147,8 @@ class ConversacionServiceImplTest {
         when(conversacionRepository.findByCasoAndUsers(1L, 2L, 1L))
                 .thenReturn(Optional.of(conversacionExistente));
         when(mensajeRepository.findLastByConversacion(99L)).thenReturn(null);
-        when(conversacionMapper.toDTO(any(Conversacion.class), any(String.class))).thenReturn(dtoEsperado);
+        when(mensajeRepository.countNoLeidosByConversacion(99L, 2L)).thenReturn(0L);
+        when(conversacionMapper.toDTO(any(Conversacion.class), any(String.class), any(Long.class))).thenReturn(dtoEsperado);
 
         // Act
         var resultado = conversacionService.iniciarConversacion("fundacion@example.com", dto);
@@ -248,7 +250,7 @@ class ConversacionServiceImplTest {
                 .build();
 
         var dtoEsperado = new co.edu.uniquindio.huellitas.dto.conversacion.ConversacionDTO(
-                1L, 1L, null, null, "Hola, esto es un mensaje de prueba muy largo que debe...", Instant.now()
+                1L, 1L, null, null, "Hola, esto es un mensaje de prueba muy largo que debe...", Instant.now(), 0L
         );
 
         when(casoRepository.findById(1L)).thenReturn(Optional.of(caso));
@@ -256,7 +258,8 @@ class ConversacionServiceImplTest {
         when(conversacionRepository.findByCasoAndUsers(1L, 2L, 1L)).thenReturn(Optional.empty());
         when(conversacionRepository.save(any(Conversacion.class))).thenReturn(conversacionEsperada);
         when(mensajeRepository.findLastByConversacion(1L)).thenReturn(ultimoMensaje);
-        when(conversacionMapper.toDTO(any(Conversacion.class), any(String.class))).thenReturn(dtoEsperado);
+        when(mensajeRepository.countNoLeidosByConversacion(1L, 2L)).thenReturn(0L);
+        when(conversacionMapper.toDTO(any(Conversacion.class), any(String.class), any(Long.class))).thenReturn(dtoEsperado);
 
         // Act
         var resultado = conversacionService.iniciarConversacion("fundacion@example.com", dto);
@@ -442,13 +445,14 @@ class ConversacionServiceImplTest {
         conversacionesEsperadas.add(conversacion1);
 
         var dtoEsperado = new co.edu.uniquindio.huellitas.dto.conversacion.ConversacionDTO(
-                1L, 1L, null, null, "", Instant.now()
+                1L, 1L, null, null, "", Instant.now(), 0L
         );
 
         when(usuarioRepository.findByCorreo("juan@example.com")).thenReturn(Optional.of(reportante));
         when(conversacionRepository.findByUsuario(1L)).thenReturn(conversacionesEsperadas);
         when(mensajeRepository.findLastByConversacion(1L)).thenReturn(null);
-        when(conversacionMapper.toDTO(any(Conversacion.class), any(String.class))).thenReturn(dtoEsperado);
+        when(mensajeRepository.countNoLeidosByConversacion(1L, 1L)).thenReturn(0L);
+        when(conversacionMapper.toDTO(any(Conversacion.class), any(String.class), any(Long.class))).thenReturn(dtoEsperado);
 
         // Act
         var resultado = conversacionService.listarConversacionesDelUsuario("juan@example.com");
@@ -482,13 +486,14 @@ class ConversacionServiceImplTest {
         conversacionesEsperadas.add(conversacion1);
 
         var dtoEsperado = new co.edu.uniquindio.huellitas.dto.conversacion.ConversacionDTO(
-                1L, 1L, null, null, "", Instant.now()
+                1L, 1L, null, null, "", Instant.now(), 0L
         );
 
         when(usuarioRepository.findByCorreo("vet@example.com")).thenReturn(Optional.of(veterinaria));
         when(conversacionRepository.findByUsuario(2L)).thenReturn(conversacionesEsperadas);
         when(mensajeRepository.findLastByConversacion(1L)).thenReturn(null);
-        when(conversacionMapper.toDTO(any(Conversacion.class), any(String.class))).thenReturn(dtoEsperado);
+        when(mensajeRepository.countNoLeidosByConversacion(1L, 2L)).thenReturn(0L);
+        when(conversacionMapper.toDTO(any(Conversacion.class), any(String.class), any(Long.class))).thenReturn(dtoEsperado);
 
         // Act
         var resultado = conversacionService.listarConversacionesDelUsuario("vet@example.com");
@@ -522,13 +527,14 @@ class ConversacionServiceImplTest {
         conversacionesEsperadas.add(conversacion1);
 
         var dtoEsperado = new co.edu.uniquindio.huellitas.dto.conversacion.ConversacionDTO(
-                1L, 1L, null, null, "", Instant.now()
+                1L, 1L, null, null, "", Instant.now(), 0L
         );
 
         when(usuarioRepository.findByCorreo("admin@example.com")).thenReturn(Optional.of(admin));
         when(conversacionRepository.findByUsuario(4L)).thenReturn(conversacionesEsperadas);
         when(mensajeRepository.findLastByConversacion(1L)).thenReturn(null);
-        when(conversacionMapper.toDTO(any(Conversacion.class), any(String.class))).thenReturn(dtoEsperado);
+        when(mensajeRepository.countNoLeidosByConversacion(1L, 4L)).thenReturn(0L);
+        when(conversacionMapper.toDTO(any(Conversacion.class), any(String.class), any(Long.class))).thenReturn(dtoEsperado);
 
         // Act
         var resultado = conversacionService.listarConversacionesDelUsuario("admin@example.com");

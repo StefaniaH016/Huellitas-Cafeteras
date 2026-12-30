@@ -42,4 +42,23 @@ public interface MensajeRepository extends JpaRepository<Mensaje, Long> {
            "ORDER BY m.fecha ASC")
     List<Mensaje> findNewMessagesSince(@Param("conversacionId") Long conversacionId, 
                                         @Param("desdeTimestamp") Instant desdeTimestamp);
+
+    /**
+     * M3: Cuenta mensajes no leídos en una conversación que fueron enviados por otro usuario.
+     * Solo cuenta mensajes donde leido=false y usuario.id != usuarioId (no los propios).
+     */
+    @Query("SELECT COUNT(m) FROM Mensaje m WHERE m.conversacion.id = :conversacionId " +
+           "AND m.leido = false AND m.usuario.id != :usuarioId")
+    Long countNoLeidosByConversacion(@Param("conversacionId") Long conversacionId, 
+                                      @Param("usuarioId") Long usuarioId);
+
+    /**
+     * M3: Cuenta total de mensajes no leídos de un usuario en todas sus conversaciones.
+     * Solo cuenta mensajes donde leido=false y fueron enviados por otro usuario.
+     * Usado por GET /v1/conversaciones/no-leidos para la insignia del menú.
+     */
+    @Query("SELECT COUNT(m) FROM Mensaje m JOIN m.conversacion c WHERE " +
+           "(c.usuario1.id = :usuarioId OR c.usuario2.id = :usuarioId) " +
+           "AND m.leido = false AND m.usuario.id != :usuarioId")
+    Long countTotalNoLeidos(@Param("usuarioId") Long usuarioId);
 }

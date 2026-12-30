@@ -119,8 +119,14 @@ public class ConversacionServiceImpl implements ConversacionService {
             }
         }
 
+        // M3: Contar mensajes no leídos
+        Long noLeidos = mensajeRepository.countNoLeidosByConversacion(
+                conversacion.getId(), 
+                usuarioActual.getId()
+        );
+
         // Mapear a DTO
-        return conversacionMapper.toDTO(conversacion, ultimoMensaje);
+        return conversacionMapper.toDTO(conversacion, ultimoMensaje, noLeidos);
     }
 
     @Override
@@ -159,7 +165,14 @@ public class ConversacionServiceImpl implements ConversacionService {
                             ultimoMensaje = ultimoMensaje.substring(0, 100) + "...";
                         }
                     }
-                    return conversacionMapper.toDTO(conversacion, ultimoMensaje);
+                    
+                    // M3: Contar mensajes no leídos que fueron enviados por otro usuario
+                    Long noLeidos = mensajeRepository.countNoLeidosByConversacion(
+                            conversacion.getId(), 
+                            usuarioActual.getId()
+                    );
+                    
+                    return conversacionMapper.toDTO(conversacion, ultimoMensaje, noLeidos);
                 })
                 .toList();
     }
@@ -236,5 +249,17 @@ public class ConversacionServiceImpl implements ConversacionService {
         return mensajes.stream()
                 .map(mensajeMapper::toDTO)
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Long contarTotalNoLeidos(String correoUsuarioActual) {
+        // Buscar el usuario autenticado
+        Usuario usuarioActual = usuarioRepository.findByCorreo(correoUsuarioActual)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado con correo: " + correoUsuarioActual));
+
+        // M3: Contar total de mensajes no leídos de este usuario en todas sus conversaciones
+        Long total = mensajeRepository.countTotalNoLeidos(usuarioActual.getId());
+        return total != null ? total : 0L;
     }
 }

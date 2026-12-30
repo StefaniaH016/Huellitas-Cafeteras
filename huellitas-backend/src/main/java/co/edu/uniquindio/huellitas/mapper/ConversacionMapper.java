@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class ConversacionMapper {
 
-    public ConversacionDTO toDTO(Conversacion conversacion, String ultimoMensaje) {
+    public ConversacionDTO toDTO(Conversacion conversacion, String ultimoMensaje, Long noLeidos) {
         if (conversacion == null) {
             return null;
         }
@@ -23,7 +23,8 @@ public class ConversacionMapper {
                 toUsuarioBasicoDTO(conversacion.getUsuario1()),
                 toUsuarioBasicoDTO(conversacion.getUsuario2()),
                 ultimoMensaje,
-                conversacion.getFechaUltimoMensaje()
+                conversacion.getFechaUltimoMensaje(),
+                noLeidos != null ? noLeidos : 0L
         );
     }
 

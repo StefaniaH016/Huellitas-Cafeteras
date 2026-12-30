@@ -19,6 +19,7 @@ export interface ConversacionDTO {
   };
   ultimoMensaje: string;
   fechaUltimoMensaje: string;
+  noLeidos: number; // M3.1: Conteo de mensajes no leídos de la otra persona
 }
 
 export interface IniciarConversacionDTO {
@@ -134,7 +135,7 @@ export class ConversacionService {
    * @param tamaño cantidad de mensajes por página
    * @returns Observable con la página de mensajes
    */
-  listarMensajes(conversacionId: number, pagina: number = 0, tamaño: number = 20): Observable<PageMensajeDTO> {
+  listarMensajes(conversacionId: number, pagina = 0, tamaño = 20): Observable<PageMensajeDTO> {
     return this.http.get<PageMensajeDTO>(
       `${this.apiUrl}/${conversacionId}/mensajes`,
       {
@@ -144,6 +145,16 @@ export class ConversacionService {
         }
       }
     );
+  }
+
+  /**
+   * M3.3: Obtiene el conteo total de mensajes no leídos de todas las conversaciones
+   * Usado para mostrar badge en el menú de mensajería
+   * 
+   * @returns Observable con objeto {total: number}
+   */
+  obtenerTotalNoLeidos(): Observable<{ total: number }> {
+    return this.http.get<{ total: number }>(`${this.apiUrl}/no-leidos`);
   }
 
   /**

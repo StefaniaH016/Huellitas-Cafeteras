@@ -252,7 +252,7 @@ it('prevents default drag behavior', () => {
 
   component.onDragOver({ preventDefault } as unknown as DragEvent);
 
-  expect(preventDefault).toHaveBeenCalledOnce();
+  expect(preventDefault).toHaveBeenCalledTimes(1);
 });
 
 it('requires at least one photo before advancing or creating a report', () => {
@@ -317,7 +317,7 @@ it('finishes the report and reports an error when report creation fails', () => 
   expect(component.submitError()).toContain('No se pudo crear el reporte');
   expect(casoService.subirImagen).not.toHaveBeenCalled();
   expect(component.enviando()).toBe(false);
-  expect(error).toHaveBeenCalled();
+  expect(console.error).toHaveBeenCalled();
 });
 
 it('updates a report without requiring a new photo', () => {
@@ -384,13 +384,13 @@ it('deletes the newly created case if the first photo cannot be uploaded', () =>
 
   component.onPublicar();
 
-  expect(casoService.crearReporte).toHaveBeenCalledOnce();
-  expect(casoService.subirImagen).toHaveBeenCalledOnce();
+  expect(casoService.crearReporte).toHaveBeenCalledTimes(1);
+  expect(casoService.subirImagen).toHaveBeenCalledTimes(1);
   expect(casoService.eliminarCaso).toHaveBeenCalledWith(21);
   expect(component.currentStep()).toBe(3);
   expect(component.submitError()).toContain('el reporte se eliminó');
   expect(component.enviando()).toBe(false);
-  expect(error).toHaveBeenCalled();
+  expect(console.error).toHaveBeenCalled();
 });
 
 it('shows the created case if cleanup also fails after an image upload error', () => {
@@ -409,13 +409,13 @@ it('shows the created case if cleanup also fails after an image upload error', (
 
   component.onPublicar();
 
-  expect(casoService.crearReporte).toHaveBeenCalledOnce();
-  expect(casoService.subirImagen).toHaveBeenCalledOnce();
+  expect(casoService.crearReporte).toHaveBeenCalledTimes(1);
+  expect(casoService.subirImagen).toHaveBeenCalledTimes(1);
   expect(casoService.eliminarCaso).toHaveBeenCalledWith(21);
   expect(component.currentStep()).toBe(3);
   expect(component.submitError()).toContain('el reporte se eliminó');
   expect(component.enviando()).toBe(false);
-  expect(error).toHaveBeenCalled();
+  expect(console.error).toHaveBeenCalled();
 });
 
 it('shows the created case if cleanup also fails after an image upload error', () => {
@@ -434,14 +434,14 @@ it('shows the created case if cleanup also fails after an image upload error', (
 
   component.onPublicar();
 
-  expect(casoService.crearReporte).toHaveBeenCalledOnce();
-  expect(casoService.subirImagen).toHaveBeenCalledOnce();
+  expect(casoService.crearReporte).toHaveBeenCalledTimes(1);
+  expect(casoService.subirImagen).toHaveBeenCalledTimes(1);
   expect(casoService.eliminarCaso).toHaveBeenCalledWith(21);
   expect(component.currentStep()).toBe(4);
   expect(component.createdCasoId()).toBe('21');
   expect(component.submitWarning()).toContain('pudo quedar creado sin todas sus fotos');
   expect(component.enviando()).toBe(false);
-  expect(error).toHaveBeenCalled();
+  expect(console.error).toHaveBeenCalled();
 });
 
 it('shows the created case if both image upload and cleanup fail', () => {
@@ -492,3 +492,5 @@ it('navigates home for cancel and go-home actions', () => {
 
   expect(router.navigate).toHaveBeenCalledWith(['/home']);
 });
+
+

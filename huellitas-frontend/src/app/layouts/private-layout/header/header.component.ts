@@ -4,6 +4,7 @@ import { filter, fromEvent, interval } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../../core/services/auth.service';
 import { NotificacionService } from '../../../core/services/notificacion.service';
+import { ConversacionService } from '../../../core/services/conversacion.service';
 import { TokenService } from '../../../core/services/token.service';
 import { normalizeRole } from '../../../core/utils/role.utils';
 
@@ -17,6 +18,7 @@ export class HeaderComponent implements OnInit {
   private authService = inject(AuthService);
   private tokenService = inject(TokenService);
   private notificacionService = inject(NotificacionService);
+  private conversacionService = inject(ConversacionService);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
 
@@ -24,6 +26,7 @@ export class HeaderComponent implements OnInit {
   private payload = signal(this.tokenService.decodePayload());
   private rawRol = signal(this.authService.getRol());
   readonly sinLeer = this.notificacionService.sinLeer;
+  readonly noLeidosConversaciones = signal<number>(0); // M3.3: Conteo de mensajes no leídos
 
   // Normalize role for role checks
   private rol = computed(() => normalizeRole(this.rawRol()));
@@ -56,18 +59,41 @@ export class HeaderComponent implements OnInit {
 
   ngOnInit(): void {
     this.notificacionService.actualizarContador();
+    this.actualizarNoLeidosConversaciones(); // M3.3: Cargar badge inicial
+    
     interval(this.isAdmin() ? 10_000 : 60_000)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.notificacionService.actualizarContador());
+      .subscribe(() => {
+        this.notificacionService.actualizarContador();
+        this.actualizarNoLeidosConversaciones(); // M3.3: Actualizar badge periódicamente
+      });
+      
     this.router.events
       .pipe(
         filter((event): event is NavigationEnd => event instanceof NavigationEnd),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(() => this.notificacionService.actualizarContador());
+      .subscribe(() => {
+        this.notificacionService.actualizarContador();
+        this.actualizarNoLeidosConversaciones(); // M3.3: Actualizar badge al navegar
+      });
+      
     fromEvent(window, 'focus')
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.notificacionService.actualizarContador());
+      .subscribe(() => {
+        this.notificacionService.actualizarContador();
+        this.actualizarNoLeidosConversaciones(); // M3.3: Actualizar badge al ganar foco
+      });
+  }
+
+  /**
+   * M3.3: Actualizar conteo de mensajes no leídos para el badge
+   */
+  private actualizarNoLeidosConversaciones(): void {
+    this.conversacionService.obtenerTotalNoLeidos().subscribe({
+      next: (data) => this.noLeidosConversaciones.set(data.total),
+      error: (err) => console.warn('Error actualizando no-leídos de conversaciones:', err)
+    });
   }
 
   logout(): void {

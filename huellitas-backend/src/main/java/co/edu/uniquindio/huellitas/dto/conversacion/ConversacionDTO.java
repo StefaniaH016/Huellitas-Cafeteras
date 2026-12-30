@@ -4,6 +4,7 @@ import java.time.Instant;
 
 /**
  * DTO para retornar una conversación con información básica.
+ * M3: Incluye conteo de mensajes no leídos.
  */
 public record ConversacionDTO(
         Long id,
@@ -11,5 +12,6 @@ public record ConversacionDTO(
         UsuarioBasicoDTO usuario1,
         UsuarioBasicoDTO usuario2,
         String ultimoMensaje,
-        Instant fechaUltimoMensaje
+        Instant fechaUltimoMensaje,
+        Long noLeidos
 ) {}

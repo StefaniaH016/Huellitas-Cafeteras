@@ -172,4 +172,22 @@ public class ConversacionController {
         List<MensajeDTO> mensajes = conversacionService.obtenerMensajesNuevos(conversacionId, desde);
         return ResponseEntity.ok(mensajes);
     }
+
+    /**
+     * M3: Obtiene el total de mensajes no leídos del usuario en todas sus conversaciones.
+     * Endpoint liviano usado por el menú para mostrar insignia de no leídos.
+     * Solo cuenta mensajes donde leido=false y fueron enviados por otro usuario.
+     *
+     * @param userDetails usuario autenticado
+     * @return NoLeidosDTO con el total de mensajes no leídos
+     */
+    @GetMapping("/no-leidos")
+    @PreAuthorize("isAuthenticated()")
+    @Operation(summary = "Obtener total de mensajes no leídos", description = "Retorna el total de mensajes no leídos para la insignia del menú")
+    public ResponseEntity<NoLeidosDTO> obtenerTotalNoLeidos(
+            @AuthenticationPrincipal UserDetails userDetails) {
+
+        Long total = conversacionService.contarTotalNoLeidos(userDetails.getUsername());
+        return ResponseEntity.ok(new NoLeidosDTO(total));
+    }
 }

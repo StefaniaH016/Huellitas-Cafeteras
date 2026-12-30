@@ -76,4 +76,14 @@ public interface ConversacionService {
      * @throws ResourceNotFoundException si la conversación no existe
      */
     List<MensajeDTO> obtenerMensajesNuevos(Long conversacionId, Instant desdeTimestamp);
+
+    /**
+     * M3: Obtiene el total de mensajes no leídos de un usuario en todas sus conversaciones.
+     * Solo cuenta mensajes donde leido=false y fueron enviados por otro usuario (no sus propios).
+     * Usado por el menú para mostrar insignia de no leídos.
+     *
+     * @param correoUsuarioActual correo del usuario autenticado
+     * @return Long con el total de mensajes no leídos
+     */
+    Long contarTotalNoLeidos(String correoUsuarioActual);
 }

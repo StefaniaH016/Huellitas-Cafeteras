@@ -49,10 +49,20 @@ public class Mensaje {
     @Column(nullable = false, updatable = false)
     private Instant fecha;
 
+    /**
+     * M3: Indica si el mensaje ha sido leído.
+     * Por defecto false. Se marca como leído en M4 vía PATCH /v1/conversaciones/{id}/leido
+     */
+    @Column(nullable = false)
+    private Boolean leido = false;
+
     @PrePersist
     public void prePersist() {
         if (this.fecha == null) {
             this.fecha = Instant.now();
+        }
+        if (this.leido == null) {
+            this.leido = false;
         }
     }
 }
