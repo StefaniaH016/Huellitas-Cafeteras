@@ -1,14 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConversacionDetalleComponent } from './conversacion-detalle.component';
 import { ConversacionService, MensajeDTO } from '../../core/services/conversacion.service';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Params } from '@angular/router';
 import { Location } from '@angular/common';
-import { of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 
 interface MockServices {
   conversacionService: Partial<ConversacionService>;
   location: Partial<Location>;
-  activatedRoute: { params: Record<string, any> };
+  activatedRoute: { params: Observable<Params> };
 }
 
 function createMockServices(): MockServices {
