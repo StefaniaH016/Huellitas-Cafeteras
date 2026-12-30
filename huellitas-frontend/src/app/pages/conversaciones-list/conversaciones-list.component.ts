@@ -17,14 +17,16 @@ import { CasoService } from '../../core/services/caso.service';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './conversaciones-list.component.html',
-  styleUrls: ['./conversaciones-list.component.css']
+  styleUrls: ['./conversaciones-list.component.css'],
 })
 export class ConversacionesListComponent implements OnInit {
   private router = inject(Router);
   private conversacionService = inject(ConversacionService);
   private casoService = inject(CasoService);
 
-  conversaciones = signal<(ConversacionDTO & { horaRelativa?: string; horaTooltip?: string })[]>([]);
+  conversaciones = signal<(ConversacionDTO & { horaRelativa?: string; horaTooltip?: string })[]>(
+    [],
+  );
   cargando = signal<boolean>(true);
   error = signal<string>('');
 
@@ -55,7 +57,7 @@ export class ConversacionesListComponent implements OnInit {
           return {
             ...conv,
             horaRelativa: texto,
-            horaTooltip: tooltip
+            horaTooltip: tooltip,
           };
         });
 
@@ -66,7 +68,7 @@ export class ConversacionesListComponent implements OnInit {
         console.error('Error cargando conversaciones:', err);
         this.error.set('Error al cargar las conversaciones');
         this.cargando.set(false);
-      }
+      },
     });
   }
 

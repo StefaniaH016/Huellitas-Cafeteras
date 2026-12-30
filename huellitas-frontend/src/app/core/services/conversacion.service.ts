@@ -102,7 +102,7 @@ export class ConversacionService {
   /**
    * Obtiene todas las conversaciones del usuario autenticado
    * Ordenadas por fecha del último mensaje (más reciente primero)
-   * 
+   *
    * @returns Observable con lista de ConversacionDTO
    */
   listarConversaciones(): Observable<ConversacionDTO[]> {
@@ -120,10 +120,7 @@ export class ConversacionService {
    */
   enviarMensaje(conversacionId: number, contenido: string): Observable<MensajeDTO> {
     const dto: EnviarMensajeDTO = { contenido };
-    return this.http.post<MensajeDTO>(
-      `${this.apiUrl}/${conversacionId}/mensajes`,
-      dto
-    );
+    return this.http.post<MensajeDTO>(`${this.apiUrl}/${conversacionId}/mensajes`, dto);
   }
 
   /**
@@ -136,21 +133,18 @@ export class ConversacionService {
    * @returns Observable con la página de mensajes
    */
   listarMensajes(conversacionId: number, pagina = 0, tamaño = 20): Observable<PageMensajeDTO> {
-    return this.http.get<PageMensajeDTO>(
-      `${this.apiUrl}/${conversacionId}/mensajes`,
-      {
-        params: {
-          page: pagina.toString(),
-          size: tamaño.toString(),
-        }
-      }
-    );
+    return this.http.get<PageMensajeDTO>(`${this.apiUrl}/${conversacionId}/mensajes`, {
+      params: {
+        page: pagina.toString(),
+        size: tamaño.toString(),
+      },
+    });
   }
 
   /**
    * M3.3: Obtiene el conteo total de mensajes no leídos de todas las conversaciones
    * Usado para mostrar badge en el menú de mensajería
-   * 
+   *
    * @returns Observable con objeto {total: number}
    */
   obtenerTotalNoLeidos(): Observable<{ total: number }> {
@@ -167,13 +161,10 @@ export class ConversacionService {
    * @returns Observable con lista de mensajes nuevos
    */
   obtenerMensajesNuevos(conversacionId: number, desdeTimestamp: string): Observable<MensajeDTO[]> {
-    return this.http.get<MensajeDTO[]>(
-      `${this.apiUrl}/${conversacionId}/mensajes/nuevos`,
-      {
-        params: {
-          desde: desdeTimestamp
-        }
-      }
-    );
+    return this.http.get<MensajeDTO[]>(`${this.apiUrl}/${conversacionId}/mensajes/nuevos`, {
+      params: {
+        desde: desdeTimestamp,
+      },
+    });
   }
 }

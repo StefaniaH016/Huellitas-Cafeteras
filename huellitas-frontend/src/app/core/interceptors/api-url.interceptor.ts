@@ -11,7 +11,7 @@ export const apiUrlInterceptor: HttpInterceptorFn = (req, next) => {
     // En desarrollo: usar localhost:8080
     // En producción: usar la misma URL base que el frontend
     const isProduction = !location.hostname.includes('localhost');
-    
+
     const apiUrl = isProduction
       ? `${location.protocol}//${location.host}:8080`
       : 'http://localhost:8080';

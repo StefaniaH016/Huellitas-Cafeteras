@@ -5,9 +5,7 @@
   <!-- Header -->
   <div class="conversacion-header">
     <div class="header-left">
-      <button class="btn-back" (click)="goBack()" aria-label="Volver">
-        ← Atrás
-      </button>
+      <button class="btn-back" (click)="goBack()" aria-label="Volver">← Atrás</button>
       <h1>Conversación</h1>
     </div>
   </div>
@@ -26,9 +24,7 @@
       <div class="chat-messages" [class.empty]="mensajes().length === 0">
         <!-- Cargar más antiguos -->
         @if (paginaActual() < totalPaginas() - 1) {
-          <button class="btn-load-more"
-                  (click)="cargarMasMensajes()"
-                  [disabled]="cargando()">
+          <button class="btn-load-more" (click)="cargarMasMensajes()" [disabled]="cargando()">
             Cargar mensajes anteriores
           </button>
         }
@@ -43,14 +39,15 @@
 
         <!-- Mensajes -->
         @for (msg of mensajes(); track msg.id; let last = $last) {
-          <div [class.msg-bubble-own]="esPropio(msg)"
-               [class.msg-bubble-other]="!esPropio(msg)"
-               [attr.data-timestamp]="formatearFecha(msg.fecha)"
-               class="message-bubble">
-            
+          <div
+            [class.msg-bubble-own]="esPropio(msg)"
+            [class.msg-bubble-other]="!esPropio(msg)"
+            [attr.data-timestamp]="formatearFecha(msg.fecha)"
+            class="message-bubble"
+          >
             <!-- Contenido del mensaje -->
             <p class="msg-content">{{ msg.contenido }}</p>
-            
+
             <!-- Metadata: autor y hora -->
             <div class="msg-meta">
               @if (!esPropio(msg)) {
@@ -64,7 +61,7 @@
 
       <!-- Área de composición (CA2: validación de contenido) -->
       <div class="chat-composer">
-        <input 
+        <input
           type="text"
           class="chat-input"
           placeholder="Escribe tu mensaje (máx 1000 caracteres)..."
@@ -72,7 +69,8 @@
           (keyup.enter)="enviarMensaje()"
           [disabled]="enviando()"
           maxlength="1000"
-          aria-label="Campo de mensaje">
+          aria-label="Campo de mensaje"
+        />
 
         <div class="composer-actions">
           <!-- Contador de caracteres -->
@@ -81,12 +79,12 @@
           </span>
 
           <!-- Botón enviar -->
-          <button 
+          <button
             class="btn btn-primary"
             (click)="enviarMensaje()"
             [disabled]="!canEnviar()"
-            [attr.aria-busy]="enviando()">
-            
+            [attr.aria-busy]="enviando()"
+          >
             @if (!enviando()) {
               <span>📤 Enviar</span>
             } @else {

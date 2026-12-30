@@ -11,15 +11,19 @@ describe('ConversacionesListComponent', () => {
 
   const mockConversaciones: ConversacionDTO[] = [
     {
-      id: 1, casoId: 101, usuario1: { id: 1, nombre: 'U1', correo: 'u1@test.com', rol: 'CIUDADANO_VOLUNTARIO' },
+      id: 1,
+      casoId: 101,
+      usuario1: { id: 1, nombre: 'U1', correo: 'u1@test.com', rol: 'CIUDADANO_VOLUNTARIO' },
       usuario2: { id: 2, nombre: 'U2', correo: 'u2@test.com', rol: 'FUNDACION_REFUGIO' },
-      ultimoMensaje: 'Hola', fechaUltimoMensaje: '2026-12-16T16:00:00Z', noLeidos: 2
-    }
+      ultimoMensaje: 'Hola',
+      fechaUltimoMensaje: '2026-12-16T16:00:00Z',
+      noLeidos: 2,
+    },
   ];
 
   beforeEach(async () => {
     const conversacionService = {
-      listarConversaciones: vi.fn().mockReturnValue(of(mockConversaciones))
+      listarConversaciones: vi.fn().mockReturnValue(of(mockConversaciones)),
     } as unknown as ConversacionService;
 
     const router = { navigate: vi.fn() } as unknown as Router;
@@ -28,8 +32,8 @@ describe('ConversacionesListComponent', () => {
       imports: [ConversacionesListComponent],
       providers: [
         { provide: ConversacionService, useValue: conversacionService },
-        { provide: Router, useValue: router }
-      ]
+        { provide: Router, useValue: router },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ConversacionesListComponent);

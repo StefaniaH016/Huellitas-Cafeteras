@@ -492,6 +492,3 @@ it('navigates home for cancel and go-home actions', () => {
 
   expect(router.navigate).toHaveBeenCalledWith(['/home']);
 });
-
-
-

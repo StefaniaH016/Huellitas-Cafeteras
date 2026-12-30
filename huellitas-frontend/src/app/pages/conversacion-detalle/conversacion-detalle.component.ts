@@ -2,13 +2,17 @@ import { Component, OnInit, OnDestroy, inject, signal, computed, effect } from '
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ConversacionService, MensajeDTO, PageMensajeDTO } from '../../core/services/conversacion.service';
+import {
+  ConversacionService,
+  MensajeDTO,
+  PageMensajeDTO,
+} from '../../core/services/conversacion.service';
 import { Subject, interval } from 'rxjs';
 import { takeUntil, switchMap } from 'rxjs/operators';
 
 /**
  * M2.3: Componente para visualizar y participar en una conversación.
- * 
+ *
  * Features:
  * - CA1: Mensajes aparecen inmediatamente al enviar
  * - CA3: Polling cada ~10s para obtener mensajes nuevos sin recargar
@@ -22,7 +26,7 @@ import { takeUntil, switchMap } from 'rxjs/operators';
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './conversacion-detalle.component.html',
-  styleUrls: ['./conversacion-detalle.component.css']
+  styleUrls: ['./conversacion-detalle.component.css'],
 })
 export class ConversacionDetalleComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
@@ -63,7 +67,7 @@ export class ConversacionDetalleComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     // Obtener ID de conversación del routing
-    this.route.params.subscribe(params => {
+    this.route.params.subscribe((params) => {
       const id = parseInt(params['id'], 10);
       if (id) {
         this.conversacionId.set(id);
@@ -86,24 +90,23 @@ export class ConversacionDetalleComponent implements OnInit, OnDestroy {
     }
 
     this.cargando.set(true);
-    this.conversacionService.listarMensajes(id, this.paginaActual(), 50)
-      .subscribe({
-        next: (page: PageMensajeDTO) => {
-          this.mensajes.set(page.content);
-          this.totalPaginas.set(page.totalPages);
-          this.cargando.set(false);
+    this.conversacionService.listarMensajes(id, this.paginaActual(), 50).subscribe({
+      next: (page: PageMensajeDTO) => {
+        this.mensajes.set(page.content);
+        this.totalPaginas.set(page.totalPages);
+        this.cargando.set(false);
 
-          // Actualizar último timestamp visto
-          if (page.content.length > 0) {
-            this.ultimoTimestamp.set(page.content[page.content.length - 1].fecha);
-          }
-        },
-        error: (err) => {
-          console.error('Error cargando mensajes:', err);
-          alert('Error al cargar los mensajes');
-          this.cargando.set(false);
+        // Actualizar último timestamp visto
+        if (page.content.length > 0) {
+          this.ultimoTimestamp.set(page.content[page.content.length - 1].fecha);
         }
-      });
+      },
+      error: (err) => {
+        console.error('Error cargando mensajes:', err);
+        alert('Error al cargar los mensajes');
+        this.cargando.set(false);
+      },
+    });
   }
 
   /**
@@ -121,15 +124,15 @@ export class ConversacionDetalleComponent implements OnInit, OnDestroy {
           }
           return this.conversacionService.obtenerMensajesNuevos(id, this.ultimoTimestamp());
         }),
-        takeUntil(this.destroy$)
+        takeUntil(this.destroy$),
       )
       .subscribe({
         next: (nuevosMensajes: MensajeDTO[]) => {
           if (nuevosMensajes && nuevosMensajes.length > 0) {
             // Agregar solo nuevos mensajes
             const actuales = this.mensajes();
-            const idsActuales = new Set(actuales.map(m => m.id));
-            const aAgregar = nuevosMensajes.filter(m => !idsActuales.has(m.id));
+            const idsActuales = new Set(actuales.map((m) => m.id));
+            const aAgregar = nuevosMensajes.filter((m) => !idsActuales.has(m.id));
 
             if (aAgregar.length > 0) {
               this.mensajes.set([...actuales, ...aAgregar]);
@@ -142,7 +145,7 @@ export class ConversacionDetalleComponent implements OnInit, OnDestroy {
         error: (err) => {
           console.error('Error en polling:', err);
           // No mostrar error al usuario, solo continuar con el polling
-        }
+        },
       });
   }
 
@@ -165,23 +168,22 @@ export class ConversacionDetalleComponent implements OnInit, OnDestroy {
     }
 
     this.enviando.set(true);
-    this.conversacionService.enviarMensaje(id, contenido)
-      .subscribe({
-        next: (mensajeEnviado: MensajeDTO) => {
-          // CA1: Agregar mensaje inmediatamente a la lista
-          this.mensajes.set([...this.mensajes(), mensajeEnviado]);
-          this.ultimoTimestamp.set(mensajeEnviado.fecha);
+    this.conversacionService.enviarMensaje(id, contenido).subscribe({
+      next: (mensajeEnviado: MensajeDTO) => {
+        // CA1: Agregar mensaje inmediatamente a la lista
+        this.mensajes.set([...this.mensajes(), mensajeEnviado]);
+        this.ultimoTimestamp.set(mensajeEnviado.fecha);
 
-          // Limpiar input
-          this.nuevoMensaje.set('');
-          this.enviando.set(false);
-        },
-        error: (err) => {
-          console.error('Error enviando mensaje:', err);
-          alert('Error al enviar el mensaje');
-          this.enviando.set(false);
-        }
-      });
+        // Limpiar input
+        this.nuevoMensaje.set('');
+        this.enviando.set(false);
+      },
+      error: (err) => {
+        console.error('Error enviando mensaje:', err);
+        alert('Error al enviar el mensaje');
+        this.enviando.set(false);
+      },
+    });
   }
 
   /**

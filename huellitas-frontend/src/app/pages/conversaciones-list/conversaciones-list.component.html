@@ -32,7 +32,13 @@
   @if (conversaciones().length > 0 && !cargando()) {
     <div class="conversaciones-list">
       @for (conv of conversaciones(); track conv.id) {
-        <div class="list-row" (click)="abrirConversacion(conv.id)" role="button" tabindex="0" [attr.aria-label]="'Conversación caso ' + conv.casoId">
+        <div
+          class="list-row"
+          (click)="abrirConversacion(conv.id)"
+          role="button"
+          tabindex="0"
+          [attr.aria-label]="'Conversación caso ' + conv.casoId"
+        >
           <!-- Avatar -->
           <div class="avatar-dot">
             {{ conv.usuario2?.nombre?.charAt(0)?.toUpperCase() || '?' }}
@@ -46,7 +52,11 @@
 
           <!-- Badge de no leídos -->
           @if (mostrarBadge(conv.noLeidos)) {
-            <div class="no-leidos-badge" [attr.aria-label]="conv.noLeidos + ' mensajes sin leer'" [title]="conv.horaTooltip">
+            <div
+              class="no-leidos-badge"
+              [attr.aria-label]="conv.noLeidos + ' mensajes sin leer'"
+              [title]="conv.horaTooltip"
+            >
               {{ formatearNoLeidos(conv.noLeidos) }}
             </div>
           }

@@ -11,15 +11,18 @@ export class FechaUtils {
    * @param incluirTooltip si true, retorna también el timestamp exacto para title
    * @returns objeto con formato relativo o fecha corta
    */
-  static formatearRelativo(fecha: string | Date, incluirTooltip = false): { texto: string; tooltip: string } {
+  static formatearRelativo(
+    fecha: string | Date,
+    incluirTooltip = false,
+  ): { texto: string; tooltip: string } {
     const date = typeof fecha === 'string' ? new Date(fecha) : fecha;
     const ahora = new Date();
-    
+
     // Convertir a UTC-5 (Colombia)
     const offset = -5;
-    const dateLocal = new Date(date.getTime() + (offset * 60 * 60 * 1000));
-    const ahoraLocal = new Date(ahora.getTime() + (offset * 60 * 60 * 1000));
-    
+    const dateLocal = new Date(date.getTime() + offset * 60 * 60 * 1000);
+    const ahoraLocal = new Date(ahora.getTime() + offset * 60 * 60 * 1000);
+
     const diffMs = ahoraLocal.getTime() - dateLocal.getTime();
     const diffMinutos = Math.floor(diffMs / (1000 * 60));
     const diffHoras = Math.floor(diffMs / (1000 * 60 * 60));
@@ -39,7 +42,20 @@ export class FechaUtils {
       texto = `Hace ${diffDias} d`;
     } else {
       // Formato corto: "15 dic"
-      const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+      const meses = [
+        'ene',
+        'feb',
+        'mar',
+        'abr',
+        'may',
+        'jun',
+        'jul',
+        'ago',
+        'sep',
+        'oct',
+        'nov',
+        'dic',
+      ];
       const mes = meses[dateLocal.getMonth()];
       const día = dateLocal.getDate();
       texto = `${día} ${mes}`;
@@ -53,7 +69,7 @@ export class FechaUtils {
         day: 'numeric',
         hour: '2-digit',
         minute: '2-digit',
-        second: '2-digit'
+        second: '2-digit',
       });
     }
 

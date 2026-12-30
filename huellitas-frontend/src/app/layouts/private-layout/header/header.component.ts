@@ -60,14 +60,14 @@ export class HeaderComponent implements OnInit {
   ngOnInit(): void {
     this.notificacionService.actualizarContador();
     this.actualizarNoLeidosConversaciones(); // M3.3: Cargar badge inicial
-    
+
     interval(this.isAdmin() ? 10_000 : 60_000)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
         this.notificacionService.actualizarContador();
         this.actualizarNoLeidosConversaciones(); // M3.3: Actualizar badge periódicamente
       });
-      
+
     this.router.events
       .pipe(
         filter((event): event is NavigationEnd => event instanceof NavigationEnd),
@@ -77,7 +77,7 @@ export class HeaderComponent implements OnInit {
         this.notificacionService.actualizarContador();
         this.actualizarNoLeidosConversaciones(); // M3.3: Actualizar badge al navegar
       });
-      
+
     fromEvent(window, 'focus')
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
@@ -92,7 +92,7 @@ export class HeaderComponent implements OnInit {
   private actualizarNoLeidosConversaciones(): void {
     this.conversacionService.obtenerTotalNoLeidos().subscribe({
       next: (data) => this.noLeidosConversaciones.set(data.total),
-      error: (err) => console.warn('Error actualizando no-leídos de conversaciones:', err)
+      error: (err) => console.warn('Error actualizando no-leídos de conversaciones:', err),
     });
   }
 
