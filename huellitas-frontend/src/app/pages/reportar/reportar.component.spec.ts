@@ -304,7 +304,7 @@ it('creates the report first and uploads each selected photo to the existing ima
 
 it('finishes the report and reports an error when report creation fails', () => {
   const component = createComponent();
-  const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  void vi.spyOn(console, 'error').mockImplementation(() => undefined);
   vi.mocked(casoService.crearReporte).mockReturnValue(throwError(() => new Error('create')));
   vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:photo');
   component.onFileDrop({
@@ -374,7 +374,7 @@ it('reports when the backend has not deployed the photo removal endpoint', () =>
 it('deletes the newly created case if the first photo cannot be uploaded', () => {
   const component = createComponent();
   completeForm(component);
-  const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  void vi.spyOn(console, 'error').mockImplementation(() => undefined);
   vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:photo');
   vi.mocked(casoService.subirImagen).mockReturnValue(throwError(() => new Error('upload')));
   component.onFileDrop({
@@ -421,7 +421,7 @@ it('shows the created case if cleanup also fails after an image upload error', (
 it('shows the created case if cleanup also fails after an image upload error', () => {
   const component = createComponent();
   completeForm(component);
-  const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  void vi.spyOn(console, 'error').mockImplementation(() => undefined);
   vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:photo');
   vi.mocked(casoService.subirImagen).mockReturnValue(throwError(() => new Error('upload')));
   vi.mocked(casoService.eliminarCaso).mockReturnValue(
@@ -492,5 +492,6 @@ it('navigates home for cancel and go-home actions', () => {
 
   expect(router.navigate).toHaveBeenCalledWith(['/home']);
 });
+
 
 

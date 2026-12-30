@@ -1068,7 +1068,7 @@ export class CasoDetalleComponent implements OnInit {
       next: (conversacion) => {
         this.iniciandoConversacion.set(false);
         // Navega a la página de conversación (HU-M2)
-        this.router.navigate(['/conversacion', conversacion.id]);
+        void this.router.navigate(['/conversacion', conversacion.id]);
       },
       error: (error) => {
         this.iniciandoConversacion.set(false);

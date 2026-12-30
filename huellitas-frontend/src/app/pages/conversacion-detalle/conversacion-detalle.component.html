@@ -13,83 +13,94 @@
   </div>
 
   <!-- Área de mensajes (CA4: más reciente al final) -->
-  <div class="chat-thread" *ngIf="conversacionId(); else noConversacion">
-    <!-- Cargando -->
-    <div *ngIf="cargando()" class="loading">
-      <p>Cargando mensajes...</p>
-    </div>
-
-    <!-- Mensajes -->
-    <div class="chat-messages" [class.empty]="mensajes().length === 0">
-      <!-- Cargar más antiguos -->
-      <button *ngIf="paginaActual() < totalPaginas() - 1" 
-              class="btn-load-more"
-              (click)="cargarMasMensajes()"
-              [disabled]="cargando()">
-        Cargar mensajes anteriores
-      </button>
-
-      <!-- Mensaje vacío -->
-      <div *ngIf="mensajes().length === 0 && !cargando()" class="empty-state">
-        <p>📭 No hay mensajes aún</p>
-        <small>Inicia la conversación enviando tu primer mensaje</small>
-      </div>
+  @if (conversacionId()) {
+    <div class="chat-thread">
+      <!-- Cargando -->
+      @if (cargando()) {
+        <div class="loading">
+          <p>Cargando mensajes...</p>
+        </div>
+      }
 
       <!-- Mensajes -->
-      <div *ngFor="let msg of mensajes(); let last = last"
-           [class.msg-bubble-own]="esPropio(msg)"
-           [class.msg-bubble-other]="!esPropio(msg)"
-           [attr.data-timestamp]="formatearFecha(msg.fecha)"
-           class="message-bubble">
-        
-        <!-- Contenido del mensaje -->
-        <p class="msg-content">{{ msg.contenido }}</p>
-        
-        <!-- Metadata: autor y hora -->
-        <div class="msg-meta">
-          <span class="msg-author" *ngIf="!esPropio(msg)">{{ msg.usuario.nombre }}</span>
-          <span class="msg-time">{{ formatearFecha(msg.fecha) }}</span>
+      <div class="chat-messages" [class.empty]="mensajes().length === 0">
+        <!-- Cargar más antiguos -->
+        @if (paginaActual() < totalPaginas() - 1) {
+          <button class="btn-load-more"
+                  (click)="cargarMasMensajes()"
+                  [disabled]="cargando()">
+            Cargar mensajes anteriores
+          </button>
+        }
+
+        <!-- Mensaje vacío -->
+        @if (mensajes().length === 0 && !cargando()) {
+          <div class="empty-state">
+            <p>📭 No hay mensajes aún</p>
+            <small>Inicia la conversación enviando tu primer mensaje</small>
+          </div>
+        }
+
+        <!-- Mensajes -->
+        @for (msg of mensajes(); track msg.id; let last = $last) {
+          <div [class.msg-bubble-own]="esPropio(msg)"
+               [class.msg-bubble-other]="!esPropio(msg)"
+               [attr.data-timestamp]="formatearFecha(msg.fecha)"
+               class="message-bubble">
+            
+            <!-- Contenido del mensaje -->
+            <p class="msg-content">{{ msg.contenido }}</p>
+            
+            <!-- Metadata: autor y hora -->
+            <div class="msg-meta">
+              @if (!esPropio(msg)) {
+                <span class="msg-author">{{ msg.usuario.nombre }}</span>
+              }
+              <span class="msg-time">{{ formatearFecha(msg.fecha) }}</span>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Área de composición (CA2: validación de contenido) -->
+      <div class="chat-composer">
+        <input 
+          type="text"
+          class="chat-input"
+          placeholder="Escribe tu mensaje (máx 1000 caracteres)..."
+          [(ngModel)]="nuevoMensaje"
+          (keyup.enter)="enviarMensaje()"
+          [disabled]="enviando()"
+          maxlength="1000"
+          aria-label="Campo de mensaje">
+
+        <div class="composer-actions">
+          <!-- Contador de caracteres -->
+          <span class="char-count" [class.warning]="conteoCaracteres() > 900">
+            {{ conteoCaracteres() }}/1000
+          </span>
+
+          <!-- Botón enviar -->
+          <button 
+            class="btn btn-primary"
+            (click)="enviarMensaje()"
+            [disabled]="!canEnviar()"
+            [attr.aria-busy]="enviando()">
+            
+            @if (!enviando()) {
+              <span>📤 Enviar</span>
+            } @else {
+              <span>Enviando...</span>
+            }
+          </button>
         </div>
       </div>
     </div>
-
-    <!-- Área de composición (CA2: validación de contenido) -->
-    <div class="chat-composer">
-      <input 
-        type="text"
-        class="chat-input"
-        placeholder="Escribe tu mensaje (máx 1000 caracteres)..."
-        [(ngModel)]="nuevoMensaje"
-        (keyup.enter)="enviarMensaje()"
-        [disabled]="enviando()"
-        maxlength="1000"
-        aria-label="Campo de mensaje">
-
-      <div class="composer-actions">
-        <!-- Contador de caracteres -->
-        <span class="char-count" [class.warning]="conteoCaracteres() > 900">
-          {{ conteoCaracteres() }}/1000
-        </span>
-
-        <!-- Botón enviar -->
-        <button 
-          class="btn btn-primary"
-          (click)="enviarMensaje()"
-          [disabled]="!canEnviar()"
-          [attr.aria-busy]="enviando()">
-          
-          <span *ngIf="!enviando()">📤 Enviar</span>
-          <span *ngIf="enviando()">Enviando...</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Fallback: sin conversación -->
-  <ng-template #noConversacion>
+  } @else {
+    <!-- Fallback: sin conversación -->
     <div class="no-conversation">
       <p>No se encontró la conversación</p>
       <button class="btn btn-primary" (click)="goBack()">Volver</button>
     </div>
-  </ng-template>
+  }
 </div>

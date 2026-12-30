@@ -81,7 +81,9 @@ export class ConversacionDetalleComponent implements OnInit, OnDestroy {
    */
   private cargarMensajes(): void {
     const id = this.conversacionId();
-    if (!id) return;
+    if (!id) {
+      return;
+    }
 
     this.cargando.set(true);
     this.conversacionService.listarMensajes(id, this.paginaActual(), 50)
@@ -114,7 +116,9 @@ export class ConversacionDetalleComponent implements OnInit, OnDestroy {
       .pipe(
         switchMap(() => {
           const id = this.conversacionId();
-          if (!id) return [];
+          if (!id) {
+            return [];
+          }
           return this.conversacionService.obtenerMensajesNuevos(id, this.ultimoTimestamp());
         }),
         takeUntil(this.destroy$)
@@ -148,7 +152,9 @@ export class ConversacionDetalleComponent implements OnInit, OnDestroy {
    * CA2: Validado en canEnviar (1-1000 caracteres)
    */
   enviarMensaje(): void {
-    if (!this.canEnviar()) return;
+    if (!this.canEnviar()) {
+      return;
+    }
 
     const id = this.conversacionId();
     const contenido = this.nuevoMensaje().trim();
