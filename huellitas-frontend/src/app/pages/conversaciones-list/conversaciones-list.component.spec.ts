@@ -3,61 +3,26 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConversacionesListComponent } from './conversaciones-list.component';
 import { ConversacionService, ConversacionDTO } from '../../core/services/conversacion.service';
 import { Router } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { of } from 'rxjs';
 
-/**
- * M3.4: Tests para ConversacionesListComponent
- * Verifica:
- * - Carga y ordenamiento de conversaciones por fecha DESC
- * - Enriquecimiento con hora relativa
- * - Conteo de no-leídos y formato de badge
- * - Navegación a conversación
- */
 describe('ConversacionesListComponent', () => {
   let component: ConversacionesListComponent;
   let fixture: ComponentFixture<ConversacionesListComponent>;
-  let conversacionService: ConversacionService;
-  let router: Router;
 
   const mockConversaciones: ConversacionDTO[] = [
     {
-      id: 1,
-      casoId: 101,
-      usuario1: { id: 1, nombre: 'Usuario1', correo: 'u1@example.com', rol: 'CIUDADANO_VOLUNTARIO' },
-      usuario2: { id: 2, nombre: 'Usuario2', correo: 'u2@example.com', rol: 'FUNDACION_REFUGIO' },
-      ultimoMensaje: 'Hola, ¿cómo estás?',
-      fechaUltimoMensaje: '2026-12-16T16:00:00Z',
-      noLeidos: 2
-    },
-    {
-      id: 2,
-      casoId: 102,
-      usuario1: { id: 1, nombre: 'Usuario1', correo: 'u1@example.com', rol: 'CIUDADANO_VOLUNTARIO' },
-      usuario2: { id: 3, nombre: 'Usuario3', correo: 'u3@example.com', rol: 'VETERINARIA' },
-      ultimoMensaje: 'Reporte actualizado',
-      fechaUltimoMensaje: '2026-12-16T12:00:00Z',
-      noLeidos: 0
-    },
-    {
-      id: 3,
-      casoId: 103,
-      usuario1: { id: 1, nombre: 'Usuario1', correo: 'u1@example.com', rol: 'CIUDADANO_VOLUNTARIO' },
-      usuario2: { id: 4, nombre: 'Usuario4', correo: 'u4@example.com', rol: 'ADMINISTRADOR' },
-      ultimoMensaje: 'Mensaje antiguo',
-      fechaUltimoMensaje: '2026-12-15T10:00:00Z',
-      noLeidos: 5
+      id: 1, casoId: 101, usuario1: { id: 1, nombre: 'U1', correo: 'u1@test.com', rol: 'CIUDADANO_VOLUNTARIO' },
+      usuario2: { id: 2, nombre: 'U2', correo: 'u2@test.com', rol: 'FUNDACION_REFUGIO' },
+      ultimoMensaje: 'Hola', fechaUltimoMensaje: '2026-12-16T16:00:00Z', noLeidos: 2
     }
   ];
 
   beforeEach(async () => {
-    // Crear mocks simples con vi.fn()
-    conversacionService = {
+    const conversacionService = {
       listarConversaciones: vi.fn().mockReturnValue(of(mockConversaciones))
     } as unknown as ConversacionService;
-    
-    router = {
-      navigate: vi.fn()
-    } as unknown as Router;
+
+    const router = { navigate: vi.fn() } as unknown as Router;
 
     await TestBed.configureTestingModule({
       imports: [ConversacionesListComponent],
@@ -70,3 +35,19 @@ describe('ConversacionesListComponent', () => {
     fixture = TestBed.createComponent(ConversacionesListComponent);
     component = fixture.componentInstance;
   });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should format no-leidos badge', () => {
+    expect(component.formatearNoLeidos(0)).toBe('');
+    expect(component.formatearNoLeidos(5)).toBe('5');
+    expect(component.formatearNoLeidos(100)).toBe('99+');
+  });
+
+  it('should show badge when noLeidos > 0', () => {
+    expect(component.mostrarBadge(0)).toBe(false);
+    expect(component.mostrarBadge(1)).toBe(true);
+  });
+});
